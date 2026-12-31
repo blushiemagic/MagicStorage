@@ -177,7 +177,7 @@ namespace MagicStorage.UI.States {
 					requiredTiles = CraftingGUI.selectedRecipe.requiredTile;
 					conditions = CraftingGUI.selectedRecipe.Conditions;
 
-					CraftingGUI.lastKnownRecursionErrorForObjects = MagicStorageConfig.IsRecursionEnabled
+					CraftingGUI.lastKnownRecursionErrorForObjects = MagicStorageConfig.IsRecursionEnabled && !Utility.RequiresOwnResult(CraftingGUI.selectedRecipe)
 						? Language.GetTextValue("Mods.MagicStorage.CraftingGUI.RecursionErrors.NoObjects")
 						: null;
 				}

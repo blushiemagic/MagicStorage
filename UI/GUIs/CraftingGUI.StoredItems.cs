@@ -54,7 +54,7 @@ namespace MagicStorage {
 				// Show the information for the recipe that was selected
 				RefreshStorageItems_CheckNormalRecipe(thread, selection, resultItemGroups);
 
-				if (MagicStorageConfig.IsRecursionEnabled)
+				if (MagicStorageConfig.IsRecursionEnabled && !Utility.RequiresOwnResult(selectedRecipe))
 					error = Language.GetTextValue("Mods.MagicStorage.CraftingGUI.RecursionErrors.NoRecipe");
 			} else {
 				if (thread.IngredientControls.showAllPossibleIngredients.Value) {
