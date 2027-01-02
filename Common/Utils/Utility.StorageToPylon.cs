@@ -77,12 +77,12 @@ namespace MagicStorage {
 			if (!Main.PylonSystem.HasAnyPylon() || heart is null || tileRange == 0)
 				return false;
 
-			List<TeleportPylonInfo> pylons = new(Main.PylonSystem.Pylons);
-
 			//Tile range < 0 is treated as infinite range
 			if (tileRange < 0)
 				return Main.PylonSystem.Pylons.Any(pylon =>
 					IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false));
+
+			List<TeleportPylonInfo> pylons = new(Main.PylonSystem.Pylons);
 
 			foreach (var center in TileEntity.ByPosition.Values.OfType<TEStorageCenter>()) {
 				if (GetHeartFromAccess(center.Position)?.Position != heart.Position)
