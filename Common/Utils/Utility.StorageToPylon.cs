@@ -60,19 +60,16 @@ namespace MagicStorage {
 			float r = range / 16;
 
 			foreach (TeleportPylonInfo pylon in Main.PylonSystem.Pylons) {
-				// seems validity is expensive, check distance first?
 				// Range < 0 is treated as infinite range
 				if (range >= 0) {
 					int x = pylon.PositionInTiles.X, y = pylon.PositionInTiles.Y;
 					float xMin = x - r, xMax = x + r + 1, yMin = y - r, yMax = y + r + 1;
-					if (xMin > pX || pX > xMax || yMin > pY || pY > yMax) {
+					if (xMin > pX || pX > xMax || yMin > pY || pY > yMax)
 						continue;
-					}
 				}
-				if (!IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false))
-					continue;
 
-				yield return pylon;
+				if (IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false))
+					yield return pylon;
 			}
 		}
 
