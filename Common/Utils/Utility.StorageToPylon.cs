@@ -64,19 +64,15 @@ namespace MagicStorage {
 			float r = range / 16;
 
 			foreach (TeleportPylonInfo pylon in Main.PylonSystem.Pylons) {
-				if (!IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false))
-					continue;
-
-				if (range < 0) {
-					yield return pylon;
-					continue;
+				// Range < 0 is treated as infinite range
+				if (range >= 0) {
+					int x = pylon.PositionInTiles.X, y = pylon.PositionInTiles.Y;
+					float xMin = x - r, xMax = x + r + 1, yMin = y - r, yMax = y + r + 1;
+					if (xMin > pX || pX > xMax || yMin > pY || pY > yMax)
+						continue;
 				}
 
-				int x = pylon.PositionInTiles.X, y = pylon.PositionInTiles.Y;
-				float xMin = x - r, xMax = x + r + 1, yMin = y - r, yMax = y + r + 1;
-
-				//Range < 0 is treated as infinite range
-				if (xMin <= pX && pX <= xMax && yMin <= pY && pY <= yMax)
+				if (IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false))
 					yield return pylon;
 			}
 		}
@@ -85,14 +81,12 @@ namespace MagicStorage {
 			if (!Main.PylonSystem.HasAnyPylon() || heart is null || tileRange == 0)
 				return false;
 
-			List<TeleportPylonInfo> validPylons = Main.PylonSystem.Pylons.Where(pylon => IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false)).ToList();
-
-			if (validPylons.Count == 0)
-				return false;
-
 			//Tile range < 0 is treated as infinite range
 			if (tileRange < 0)
-				return true;
+				return Main.PylonSystem.Pylons.Any(pylon =>
+					IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false));
+
+			List<TeleportPylonInfo> pylons = new(Main.PylonSystem.Pylons);
 
 			foreach (var center in TileEntity.ByPosition.Values.OfType<TEStorageCenter>()) {
 				if (GetHeartFromAccess(center.Position)?.Position != heart.Position)
@@ -101,11 +95,16 @@ namespace MagicStorage {
 				int x = center.Position.X, y = center.Position.Y;
 				int xMin = x - tileRange, xMax = x + tileRange + 1, yMin = y - tileRange, yMax = y + tileRange + 1;
 
-				foreach (TeleportPylonInfo pylon in validPylons) {
+				for (int i = pylons.Count - 1; i >= 0; i--) {
+					TeleportPylonInfo pylon = pylons[i];
 					int pX = pylon.PositionInTiles.X, pY = pylon.PositionInTiles.Y;
 
-					if (xMin <= pX && pX <= xMax && yMin <= pY && pY <= yMax)
+					if (xMin > pX || pX > xMax || yMin > pY || pY > yMax)
+						continue;
+					if (IsPylonValidForRemoteAccessLinking(player, pylon, checkNPCDanger: false))
 						return true;
+					// pylon invalid, remove
+					pylons.RemoveAt(i);
 				}
 			}
 
